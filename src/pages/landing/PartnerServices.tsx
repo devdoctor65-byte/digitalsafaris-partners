@@ -1,55 +1,127 @@
-import { ArrowRight } from "lucide-react";
+import {
+	ArrowRight,
+	BedDouble,
+	CarFront,
+	Check,
+	Utensils,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import { landingServices } from "./data";
+import {
+	getPartnerRegistrationPath,
+	type PartnerCategory,
+} from "./siteLinks";
 
-interface PartnerServicesProps {
-	websiteUrl: (path: string) => string;
-}
+const partnerTypes = [
+	{
+	category: "accommodation",
+		name: "Accommodation",
+		examples: ["Hotels", "B&Bs", "Apartments", "Lodges", "Guest houses"],
+		description:
+			"Share your property with travellers looking for a place to stay.",
+		icon: BedDouble,
+		number: "01",
+	},
+	{
+		category: "restaurant",
+		name: "Restaurants",
+		examples: ["Restaurants", "Cafés", "Food businesses", "Delivery kitchens"],
+		description:
+			"Introduce your food business to people exploring local dining.",
+		icon: Utensils,
+		number: "02",
+	},
+	{
+		category: "transport",
+		name: "Transport",
+		examples: ["Taxi", "Ride-hailing", "Shuttles", "Buses", "Car rental"],
+		description:
+			"Connect your transport service with travellers planning their routes.",
+		icon: CarFront,
+		number: "03",
+	},
+] satisfies Array<{
+	category: PartnerCategory;
+	name: string;
+	examples: string[];
+	description: string;
+	icon: typeof BedDouble;
+	number: string;
+}>;
 
-export function PartnerServices({ websiteUrl }: PartnerServicesProps) {
+export function PartnerServices() {
 	return (
-		<section className="mx-auto w-[min(1280px,calc(100%_-_64px))] py-[86px] pb-[82px] max-[767px]:w-[min(calc(100%_-_36px),560px)] max-[767px]:py-16 max-[767px]:pb-[62px]" id="services">
-			<div className="mb-[30px] flex items-end justify-between gap-4 max-[767px]:mb-[22px] max-[767px]:items-start">
-				<div>
-					<p className="mb-2 text-[11px] font-bold tracking-[.2em] text-[#a66c2d]">ONE CONNECTED TRAVEL ECOSYSTEM</p>
-					<h2 className="font-['Cormorant_Garamond',Georgia,'Times_New_Roman',serif] text-[clamp(30px,3vw,42px)] leading-[1.12] font-bold tracking-[-.02em] text-[#172333] max-[767px]:text-[32px]">Explore Our Partner Services</h2>
-					<p className="mt-[9px] text-[15px] text-[#706d66]">Everything you need for a perfect trip — all in one place.</p>
-				</div>
-				<a className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#a64f08] hover:text-[#744017] max-[767px]:mt-1.5 max-[767px]:text-[11px]" href="#services">
-					View All Services <ArrowRight size={12} />
-				</a>
+		<section
+			className="mx-auto w-[min(1280px,calc(100%_-_64px))] py-20 sm:py-24 max-[767px]:w-[min(calc(100%_-_36px),560px)]"
+			id="services"
+			aria-labelledby="partner-types-heading"
+		>
+			<div className="mx-auto mb-12 max-w-3xl text-center">
+				<p className="mb-2 text-[11px] font-bold tracking-[.2em] text-[#a66c2d]">
+					WHO CAN PARTNER
+				</p>
+				<h2
+					id="partner-types-heading"
+					className="font-['Cormorant_Garamond',Georgia,'Times_New_Roman',serif] text-[clamp(32px,4vw,46px)] leading-[1.08] font-bold text-[#172333]"
+				>
+					Find the right place for your business
+				</h2>
+				<p className="mt-3 text-sm leading-relaxed text-[#706d66] sm:text-base">
+					Choose the business category that best matches what you offer.
+					Each category has a dedicated partner workspace and a registration
+					process tailored to your business.
+				</p>
 			</div>
-			<div className="grid grid-cols-5 gap-5 max-[1023px]:grid-cols-3 max-[767px]:grid-cols-2 max-[767px]:gap-[13px] max-[380px]:grid-cols-1">
-				{landingServices.map(({ name, label, description, action, image, icon: Icon, to, external }) => {
-					const card = (
-						<>
-							<div className="relative h-[190px] overflow-visible max-[767px]:h-[145px] max-[380px]:h-[175px]">
-								<img className="h-full w-full rounded-t-[13px] object-cover [transition:transform_.4s_ease] group-hover:scale-105" src={image} alt="" loading="lazy" />
-								<div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-								<span className="absolute -bottom-[21px] left-5 grid h-12 w-12 place-items-center rounded-full border-[3px] border-white bg-[#2a2118] text-white shadow">
-									<Icon size={13} />
+
+			<div className="grid items-stretch gap-5 lg:grid-cols-3">
+				{partnerTypes.map(({ category, name, examples, description, icon: Icon, number }) => (
+					<article
+						className="group relative flex min-h-[370px] flex-col overflow-hidden rounded-2xl border border-[#e8d7b9] bg-[#fffdf8] shadow-[0_12px_30px_rgb(78_53_23_/_7%)] transition duration-200 hover:-translate-y-1 hover:border-[#d9b786] hover:shadow-[0_18px_38px_rgb(78_53_23_/_12%)]"
+						key={name}
+					>
+						<div className="h-1.5 bg-gradient-to-r from-[#c58a2a] via-[#e6bd77] to-transparent" />
+						<div className="flex flex-1 flex-col p-6 sm:p-7">
+							<div className="flex items-start justify-between">
+								<span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#2a2118] text-[#f2c16d] shadow-sm">
+									<Icon size={24} strokeWidth={1.8} aria-hidden="true" />
+								</span>
+								<span className="font-['Cormorant_Garamond',Georgia,serif] text-4xl font-semibold leading-none text-[#c58a2a]/70">
+									{number}
 								</span>
 							</div>
-							<div className="px-5 pt-[34px] pb-[22px] max-[767px]:px-[13px] max-[767px]:pt-[30px] max-[767px]:pb-[14px]">
-								<h3 className="text-base leading-none font-bold text-[#1c2837] max-[767px]:text-sm">{name}</h3>
-								<p className="mt-2 min-h-16 text-[13px] leading-[1.6] max-[767px]:mt-1 max-[767px]:min-h-[70px] max-[767px]:text-xs">{description}</p>
-								<span className="mt-4 inline-flex min-h-10 items-center justify-center gap-1 rounded-[7px] border border-[#efc697] px-3 text-xs font-semibold text-[#a55e20] transition group-hover:bg-[#a55e20] group-hover:text-white max-[767px]:mt-1 max-[767px]:gap-1 max-[767px]:px-[7px] max-[767px]:text-[10px]">
-									{action}<ArrowRight size={10} />
-								</span>
+							<h3 className="mt-6 text-xl font-bold tracking-tight text-[#1c2837]">
+								{name}
+							</h3>
+							<p className="mt-2 min-h-[3.5rem] text-sm leading-relaxed text-[#706d66]">
+								{description}
+							</p>
+							<div className="mt-5 border-t border-[#eee2d0] pt-4">
+								<p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#a66c2d]">
+									Suitable businesses
+								</p>
+								<ul className="mt-3 flex flex-wrap gap-2">
+									{examples.map((example) => (
+										<li
+											className="inline-flex items-center gap-1.5 rounded-full border border-[#eee2d0] bg-[#fbf6ed] px-2.5 py-1.5 text-[11px] font-medium text-[#625b52]"
+											key={example}
+										>
+											<Check className="h-3 w-3 text-[#a66c2d]" aria-hidden="true" />
+											{example}
+										</li>
+									))}
+								</ul>
 							</div>
-							<span className="sr-only">{label}</span>
-						</>
-					);
-					return external ? (
-						<a className="group min-h-[360px] overflow-hidden rounded-[13px] border border-[#e8d7b9] bg-[linear-gradient(145deg,#fffaf0,#f8ecd5)] shadow-[0_10px_28px_rgb(78_53_23_/_8%)] transition hover:-translate-y-1 hover:shadow-lg max-[767px]:min-h-[315px] max-[380px]:min-h-[340px]" href={websiteUrl(to)} key={name} aria-label={action}>
-							{card}
-						</a>
-					) : (
-						<Link className="group min-h-[360px] overflow-hidden rounded-[13px] border border-[#e8d7b9] bg-[linear-gradient(145deg,#fffaf0,#f8ecd5)] shadow-[0_10px_28px_rgb(78_53_23_/_8%)] transition hover:-translate-y-1 hover:shadow-lg max-[767px]:min-h-[315px] max-[380px]:min-h-[340px]" to={to} key={name} aria-label={action}>
-							{card}
-						</Link>
-					);
-				})}
+							<Link
+								className="mt-auto inline-flex min-h-11 items-center justify-between gap-2 border-t border-[#eee2d0] pt-4 text-sm font-bold text-[#8b531f] transition-colors group-hover:text-[#5f3717]"
+								to={getPartnerRegistrationPath(category)}
+							>
+								Choose {name.toLowerCase()}
+								<span className="grid h-8 w-8 place-items-center rounded-full bg-[#f7ead2] transition group-hover:bg-[#efd8b2]">
+									<ArrowRight className="h-4 w-4" />
+								</span>
+							</Link>
+						</div>
+					</article>
+				))}
 			</div>
 		</section>
 	);

@@ -62,39 +62,6 @@ export const landingServices: LandingService[] = [
 	},
 ];
 
-export const destinations = [
-	{
-		name: "Maasai Mara",
-		description: "Wildlife, Nature, Adventure",
-		image: partnerImages.landing.hero,
-	},
-	{
-		name: "Nairobi",
-		description: "City Life, Culture, Dining",
-		image: partnerImages.landing.dining,
-	},
-	{
-		name: "Diani Beach",
-		description: "Beaches, Relaxation, Water Sports",
-		image: partnerImages.landing.accommodation,
-	},
-	{
-		name: "Mount Kenya",
-		description: "Hiking, Nature, Adventure",
-		image: partnerImages.landing.experience,
-	},
-	{
-		name: "Lake Naivasha",
-		description: "Nature, Wildlife, Boat Rides",
-		image: partnerImages.landing.catering,
-	},
-	{
-		name: "Amboseli",
-		description: "Wildlife, Kilimanjaro Views",
-		image: partnerImages.landing.transport,
-	},
-];
-
 export const journeyHighlights = [
 	{ title: "Plan with confidence", description: "Find the travel services you need in one place." },
 	{ title: "Discover local favourites", description: "Explore places and experiences across Kenya." },
@@ -103,8 +70,8 @@ export const journeyHighlights = [
 ];
 
 export const partnerBenefits = [
-	"Access to a large customer base",
-	"Easy-to-use partner dashboard",
-	"Secure and timely payments",
-	"Dedicated partner support",
+	"An opportunity to be discovered by travellers",
+	"Dedicated tools for partner activity",
+	"Business and service-area details in one profile",
+	"Support during the application process",
 ];

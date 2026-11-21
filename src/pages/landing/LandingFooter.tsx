@@ -1,9 +1,11 @@
 import { AtSign, BriefcaseBusiness, Camera, Globe2, Play } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { PartnerLogo } from "../../components/brand/PartnerLogo";
 import { getApiErrorMessage } from "../../api/axios";
 import { fetchLandingConfig, subscribeToNewsletter } from "../../api/landingApi";
 import { partnerImages } from "../../config/partnerImages";
+import { getPartnerRegistrationPath } from "./siteLinks";
 
 interface LandingFooterProps {
 	registrationUrl: string;
@@ -61,9 +63,9 @@ export function LandingFooter({ registrationUrl, websiteUrl }: LandingFooterProp
 			<div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(27_19_12_/.26)_0%,rgb(26_19_13_/.52)_40%,rgb(18_15_12_/.84)_100%),linear-gradient(90deg,rgb(20_17_13_/.44),rgb(39_27_17_/.24)_50%,rgb(20_17_13_/.48))]" aria-hidden="true" />
 			<div className="relative z-[1] mx-auto grid w-[min(1280px,calc(100%_-_64px))] flex-1 grid-cols-[1.2fr_.8fr_1.1fr_1.25fr] content-center gap-9 pt-[42px] pb-8 max-[1023px]:grid-cols-2 max-[1023px]:gap-[42px] max-[767px]:w-[min(calc(100%_-_36px),560px)] max-[767px]:flex-initial max-[767px]:gap-x-[22px] max-[767px]:gap-y-9 max-[767px]:pt-[55px] max-[767px]:pb-[42px]">
 				<div>
-					<a className="inline-flex items-center gap-3" href="#home">
+					<Link className="inline-flex items-center gap-3" to="/partner">
 						<PartnerLogo variant="landing-footer" />
-					</a>
+					</Link>
 					<p className="mt-3 text-[13px] leading-[1.8] text-[#f3eee4]/[.68] max-[767px]:text-xs">Your trusted travel partner in Kenya. Book transport, accommodation, tours, restaurants and more — all in one place.</p>
 					<div className="mt-4 flex gap-[10px]" aria-label="Social media">
 						{socialLinks.filter(({ key }) => socialUrls[key]).map(({ key, label, icon: Icon }) => (
@@ -75,20 +77,20 @@ export function LandingFooter({ registrationUrl, websiteUrl }: LandingFooterProp
 				<div>
 					<h2 className="mb-3 text-sm font-bold text-[#edbd6a] max-[767px]:mb-[13px] max-[767px]:text-xs">Quick Links</h2>
 					<ul>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href="#home">Home</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href="#destinations">Destinations</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href="#services">Partners</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href="#about">About Us</a></li>
-						<li><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href="#contact">Contact</a></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to="/partner">Home</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to="/partner/partners">Partners</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to="/partner/downloads">Downloads</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to="/partner/about">About Us</Link></li>
+						<li><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to="/partner/contact">Contact</Link></li>
 					</ul>
 				</div>
 				<div>
 					<h2 className="mb-3 text-sm font-bold text-[#edbd6a] max-[767px]:mb-[13px] max-[767px]:text-xs">Partner With Us</h2>
 					<ul>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href={registrationUrl}>Transport Partner</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href={registrationUrl}>Accommodation Partner</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href={registrationUrl}>Restaurant Partner</a></li>
-						<li className="mb-3 max-[767px]:mb-2"><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href={registrationUrl}>Hotel Partner</a></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to={getPartnerRegistrationPath("transport")}>Transport Partner</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to={getPartnerRegistrationPath("accommodation")}>Accommodation Partner</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to={getPartnerRegistrationPath("restaurant")}>Restaurant Partner</Link></li>
+						<li className="mb-3 max-[767px]:mb-2"><Link className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" to={getPartnerRegistrationPath("accommodation")}>Hotel Partner</Link></li>
 						<li><a className="text-[13px] leading-[1.8] text-[#f3eee4]/[.68] hover:text-white max-[767px]:text-xs" href={registrationUrl}>Become a Partner</a></li>
 					</ul>
 				</div>
@@ -112,7 +114,7 @@ export function LandingFooter({ registrationUrl, websiteUrl }: LandingFooterProp
 				<div className="flex gap-7 max-[767px]:gap-4">
 					<a className="hover:text-white" href={websiteUrl("/privacy-policy")}>Privacy Policy</a>
 					<a className="hover:text-white" href={websiteUrl("/terms-of-service")}>Terms of Service</a>
-					<a className="hover:text-white" href="#contact">Help</a>
+					<Link className="hover:text-white" to="/partner/contact">Help</Link>
 				</div>
 			</div>
 		</footer>

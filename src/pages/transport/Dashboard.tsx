@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowRight, BarChart3, Bell, BellRing, BusFront, CalendarDays, CarFront, ChevronDown, CircleDollarSign, CircleUserRound, Clock3, CreditCard, Gauge, MapPin, Menu, Settings, Star, Truck, UserRound, Users, Wallet, Wrench, LogOut } from "lucide-react";
+import { ArrowRight, BarChart3, Bell, BellRing, BusFront, CalendarDays, CarFront, ChevronDown, CircleDollarSign, CircleUserRound, Clock3, CreditCard, Gauge, MapPin, Menu, Search, Settings, Star, Truck, UserRound, Users, Wallet, Wrench, LogOut } from "lucide-react";
 import profileApi from "../../api/transport/profileApi";
 import vehicleApi from "../../api/transport/vehicleApi";
 import tripApi from "../../api/transport/tripApi";
@@ -22,16 +22,17 @@ import { PartnerLogo } from "../../components/brand/PartnerLogo";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDateTime } from "../../utils/formatDate";
 import { formatAddress, formatLabel } from "../../utils/helpers";
+import LiveTripLocationSharing from "../../components/transport/LiveTripLocationSharing";
 
 const transportNav = [
 	{ label: "Dashboard", to: "/partner/transport/dashboard", icon: Gauge },
-	{ label: "My Vehicles", to: "/partner/transport/vehicles", icon: BusFront },
 	{ label: "Bookings", to: "/partner/transport/trips", icon: CalendarDays },
 	{ label: "Delivery Jobs", to: "/partner/transport/jobs", icon: Truck },
 	{ label: "Availability", to: "/partner/transport/availability", icon: Clock3 },
+	{ label: "My Vehicles", to: "/partner/transport/vehicles", icon: BusFront },
 	{ label: "Notifications", to: "/partner/transport/notifications", icon: BellRing },
-	{ label: "Reviews", to: "/partner/transport/reviews", icon: Star },
 	{ label: "Payments", to: "/partner/transport/payments", icon: CreditCard },
+	{ label: "Reviews", to: "/partner/transport/reviews", icon: Star },
 	{ label: "Reports", to: "/partner/transport/reports", icon: BarChart3 },
 	{ label: "Profile", to: "/partner/transport/profile", icon: UserRound },
 	{ label: "Settings", to: "/partner/transport/settings", icon: Settings },
@@ -44,11 +45,15 @@ function money(value: number, currency: string) {
 export function TransportLayout({ children }: { children: ReactNode }) {
 	const navigate = useNavigate();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const [portalSearch, setPortalSearch] = useState("");
 	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 	const { signOut: clearSession } = useAuth();
 	const { showToast } = useToast();
 	const [partner, setPartner] = useState<TransportPartner | null>(null);
+	const matchingPages = portalSearch.trim()
+		? transportNav.filter((item) => item.label.toLowerCase().includes(portalSearch.trim().toLowerCase()))
+		: [];
 	usePartnerSocket("transport");
 
 	useEffect(() => {
@@ -96,7 +101,36 @@ export function TransportLayout({ children }: { children: ReactNode }) {
 			<div className="flex min-w-0 flex-1 flex-col">
 				<header className="flex min-h-[68px] items-center justify-between gap-[18px] border-b border-[rgba(123,109,95,.16)] bg-[rgba(255,252,247,.97)] px-6 py-3 max-[760px]:min-h-[58px] max-[760px]:px-3 max-[760px]:py-2">
 					<button ref={menuButtonRef} type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Open navigation menu" aria-controls="transport-mobile-sidebar" aria-expanded={mobileMenuOpen} className="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-[#e7d9c4] bg-white/70 text-[#593a20] hover:bg-[#f7eee0] max-[760px]:inline-flex"><Menu size={20} aria-hidden="true" /></button>
-					<label className="flex h-[42px] w-[min(470px,56%)] items-center rounded-xl border border-[#e9dfd1] bg-[#faf7f1] px-3 max-[760px]:w-[46%] [&_input]:h-full [&_input]:w-full [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:pl-[9px] [&_input]:text-[.82rem] [&_input]:shadow-none"><span className="sr-only">Search transport records</span><input placeholder="Search anything..." /></label>
+					<div className="relative w-[min(470px,56%)] max-[760px]:w-[46%]">
+						<label className="flex h-[42px] items-center rounded-xl border border-[#e9dfd1] bg-[#faf7f1] px-3 [&_input]:h-full [&_input]:w-full [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:pl-[9px] [&_input]:text-[.82rem] [&_input]:shadow-none">
+							<Search size={16} className="shrink-0 text-[#817568]" />
+							<span className="sr-only">Search transport portal pages</span>
+							<input
+								aria-label="Search transport portal pages"
+								aria-controls="transport-page-search-results"
+								aria-expanded={Boolean(portalSearch.trim())}
+								placeholder="Search portal pages..."
+								value={portalSearch}
+								onChange={(event) => setPortalSearch(event.target.value)}
+								onKeyDown={(event) => {
+									if (event.key === "Enter" && matchingPages[0]) {
+										navigate(matchingPages[0].to);
+										setPortalSearch("");
+									}
+									if (event.key === "Escape") setPortalSearch("");
+								}}
+							/>
+						</label>
+						{portalSearch.trim() ? (
+							<div id="transport-page-search-results" role="listbox" className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[#e9dfd1] bg-white p-1.5 shadow-xl">
+								{matchingPages.length ? matchingPages.map(({ label, to, icon: Icon }) => (
+									<button key={to} type="button" role="option" aria-selected={false} onClick={() => { navigate(to); setPortalSearch(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-[#493a2b] hover:bg-[#f8f1e7]">
+										<Icon size={16} className="text-[#9b6529]" /> {label}
+									</button>
+								)) : <p className="m-0 px-3 py-2.5 text-xs text-[#817568]">No portal section matches “{portalSearch}”.</p>}
+							</div>
+						) : null}
+					</div>
 					<div className="flex items-center gap-3 text-[#332b24]">
 						<Link className="relative z-10 grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-full border border-[#eadfd1] bg-[#f7f0e6] text-[#75461f] hover:bg-[#f1e5d5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a85f19]" to="/partner/transport/notifications" aria-label="View notifications" title="Notifications"><Bell size={19} /></Link>
 						<Link to="/partner/transport/profile" aria-label="View transport profile" className="relative z-10 flex min-h-11 min-w-11 touch-manipulation items-center gap-2 rounded-full px-1 text-[#332b24] no-underline hover:bg-[#f1e5d5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a85f19]">
@@ -106,7 +140,7 @@ export function TransportLayout({ children }: { children: ReactNode }) {
 						</Link>
 					</div>
 				</header>
-				<main className="mx-auto w-full max-w-[1750px] bg-[radial-gradient(ellipse_at_top_right,rgba(224,165,96,.12),transparent_38rem)] px-6 pt-6 pb-8 [&_.page-header]:mb-6 [&_.page-header_h1]:text-3xl [&_.page-header_p]:text-base [&_button]:text-sm [&_input]:text-sm [&_label]:text-sm [&_p]:text-sm [&_select]:text-sm [&_small]:text-xs [&_time]:text-xs max-[760px]:px-3 max-[760px]:pt-4 max-[760px]:pb-6">{children}</main>
+				<main className="mx-auto w-full max-w-[1750px] bg-[radial-gradient(ellipse_at_top_right,rgba(224,165,96,.12),transparent_38rem)] px-6 pt-6 pb-8 [&_.page-header]:mb-6 [&_.page-header_h1]:text-3xl [&_.page-header_p]:text-base [&_button]:text-sm [&_input]:text-sm [&_label]:text-sm [&_p]:text-sm [&_select]:text-sm [&_small]:text-xs [&_time]:text-xs max-[760px]:px-3 max-[760px]:pt-4 max-[760px]:pb-6"><LiveTripLocationSharing />{children}</main>
 			</div>
 		</div>
 	);
@@ -118,7 +152,7 @@ interface DashboardData {
 	trips: Trip[];
 	jobs: DeliveryJob[];
 	location: DriverLocation;
-	wallet: PartnerWallet;
+	wallet: PartnerWallet | null;
 	payouts: Payout[];
 	averageRating: number;
 	reviewCount: number;
@@ -139,6 +173,7 @@ export function DashboardPage() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [reload, setReload] = useState(0);
+	const [revenueRange, setRevenueRange] = useState<7 | 30 | 90>(7);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -146,10 +181,38 @@ export function DashboardPage() {
 			setLoading(true);
 			setError("");
 			try {
-				const [profile, vehicles, trips, jobs, location, wallet, payouts, ratings] = await Promise.all([
+				const results = await Promise.allSettled([
 					profileApi.get(), vehicleApi.list(), tripApi.list({ limit: 100 }), jobApi.mine({ limit: 100 }), locationApi.get(), walletApi.get(), walletApi.transactions({ limit: 10 }), ratingApi.summary(),
 				]);
-				if (!cancelled) setData({ partner: profile.partner, vehicles, trips: trips.data, jobs: jobs.data, location, wallet, payouts: payouts.data, averageRating: ratings.average, reviewCount: ratings.count });
+				const [profile, vehicles, trips, jobs, location, wallet, payouts, ratings] = results;
+				if (profile.status === "rejected") throw profile.reason;
+				if (cancelled) return;
+
+				const sectionNames = ["fleet", "bookings", "delivery jobs", "availability", "wallet", "payout history", "ratings"];
+				const optionalResults = [vehicles, trips, jobs, location, wallet, payouts, ratings];
+				const failedSections = optionalResults.flatMap((result, index) =>
+					result.status === "rejected" ? [sectionNames[index]] : []
+				);
+				setData((previous) => ({
+					partner: profile.value.partner,
+					vehicles: vehicles.status === "fulfilled" ? vehicles.value : previous?.vehicles ?? [],
+					trips: trips.status === "fulfilled" ? trips.value.data : previous?.trips ?? [],
+					jobs: jobs.status === "fulfilled" ? jobs.value.data : previous?.jobs ?? [],
+					location: location.status === "fulfilled" ? location.value : previous?.location ?? {
+						partner: profile.value.partner._id,
+						latitude: null,
+						longitude: null,
+						isOnline: profile.value.partner.isOnline,
+						isAvailable: profile.value.partner.isAvailable,
+					},
+					wallet: wallet.status === "fulfilled" ? wallet.value : previous?.wallet ?? null,
+					payouts: payouts.status === "fulfilled" ? payouts.value.data : previous?.payouts ?? [],
+					averageRating: ratings.status === "fulfilled" ? ratings.value.average : previous?.averageRating ?? 0,
+					reviewCount: ratings.status === "fulfilled" ? ratings.value.count : previous?.reviewCount ?? 0,
+				}));
+				if (failedSections.length) {
+					setError(`Some dashboard sections could not load: ${failedSections.join(", ")}. Retry to refresh them.`);
+				}
 			} catch (requestError) {
 				if (!cancelled) setError(getApiErrorMessage(requestError, "Could not load transport dashboard data."));
 			} finally {
@@ -168,13 +231,18 @@ export function DashboardPage() {
 	const recentTrips = [...trips].sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt)).slice(0, 5);
 	const activeVehicle = activeVehicles.find((vehicle) => vehicle.isDefault) ?? activeVehicles[0] ?? vehicles[0];
 	const online = data?.partner.isOnline ?? data?.location.isOnline ?? false;
-	const revenueData = useMemo(() => Array.from({ length: 7 }, (_, index) => {
+	const revenueData = useMemo(() => Array.from({ length: revenueRange }, (_, index) => {
 		const date = new Date();
-		date.setDate(date.getDate() - (6 - index));
-		const key = date.toISOString().slice(0, 10);
-		const value = trips.filter((trip) => trip.createdAt.slice(0, 10) === key).reduce((sum, trip) => sum + trip.partnerEarnings, 0);
+		date.setHours(0, 0, 0, 0);
+		date.setDate(date.getDate() - (revenueRange - index - 1));
+		const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+		const value = trips.filter((trip) => {
+			const createdAt = new Date(trip.createdAt);
+			const tripKey = `${createdAt.getFullYear()}-${String(createdAt.getMonth() + 1).padStart(2, "0")}-${String(createdAt.getDate()).padStart(2, "0")}`;
+			return tripKey === key;
+		}).reduce((sum, trip) => sum + trip.partnerEarnings, 0);
 		return { day: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }), revenue: value };
-	}), [trips]);
+	}), [revenueRange, trips]);
 	const serviceMix = useMemo(() => {
 		const counts = trips.reduce<Record<string, number>>((result, trip) => {
 			const label = trip.type || "Other";
@@ -184,22 +252,42 @@ export function DashboardPage() {
 		return Object.entries(counts).slice(0, 3).map(([name, value], index) => ({ name: formatLabel(name), value, color: ["#c58a2a", "#a85c1d", "#e3c795"][index] }));
 	}, [trips]);
 	const lastPayout = data?.payouts.find((payout) => payout.status === "completed");
-	const currency = data?.wallet.currency ?? "KES";
+	const currency = data?.wallet?.currency ?? "KES";
 
 	return (
 		<TransportLayout>
 			<div className="w-full">
 				<div className="mb-5 flex flex-wrap items-end justify-between gap-4 [&_h1]:m-0 [&_h1]:font-[Cormorant_Garamond,Georgia,serif] [&_h1]:text-[1.8rem] [&_h1]:font-bold [&_h1]:leading-[1.08] [&_h1]:text-[#29231e] [&_p]:mt-2 [&_p]:text-sm [&_p]:text-[#756d64] max-[760px]:items-start max-[760px]:[&_h1]:text-[1.5rem]">
 					<div><h1>Good morning, {data ? `${data.partner.firstName} ${data.partner.lastName}` : "Transport Partner"}.</h1><p>Here’s what’s happening with your transport services today.</p></div>
-					<button className="flex items-center gap-[7px] rounded-[7px] border border-[#e8dfd2] bg-[#fffdf8] px-2.5 py-2 !text-[.62rem] text-[#5a5046]" type="button" onClick={() => setReload((current) => current + 1)}><CalendarDays size={14} /> Last 7 days <ChevronDown size={13} /></button>
+					<label className="inline-flex items-center gap-2 rounded-lg border border-[#e8dfd2] bg-[#fffdf8] px-3 py-2 text-xs font-medium text-[#5a5046]"><CalendarDays size={14} /><span>Revenue range</span><select aria-label="Revenue chart date range" className="border-0 bg-transparent font-semibold text-[#493a2b] outline-none" value={revenueRange} onChange={(event) => setRevenueRange(Number(event.target.value) as 7 | 30 | 90)}><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select></label>
 				</div>
 				<ApiFeedback loading={loading} error={error} onRetry={() => setReload((current) => current + 1)} />
+				<section aria-labelledby="transport-attention-heading" className="mb-5 overflow-hidden rounded-2xl border border-[#e8ddce] bg-gradient-to-br from-[#fffdf8] to-[#f8f0e4] shadow-[0_6px_18px_rgba(36,22,13,.04)]">
+					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8ddce] px-4 py-3 sm:px-5">
+						<div><h2 id="transport-attention-heading" className="m-0 text-base font-semibold text-[#30271f]">Your next actions</h2><p className="mb-0 mt-1 text-xs text-[#756d64]">A quick view of trips and deliveries that may need attention.</p></div>
+						<StatusBadge status={online ? "Online" : "Offline"} />
+					</div>
+					<div className="grid gap-3 p-3 sm:grid-cols-3 sm:p-4">
+						{[
+							{ label: "Trips to start", count: trips.filter((trip) => trip.status === "accepted").length, detail: "Accepted bookings", to: "/partner/transport/trips", icon: <CalendarDays size={18} /> },
+							{ label: "Trips in progress", count: trips.filter((trip) => trip.status === "ongoing").length, detail: "Keep customers updated", to: "/partner/transport/trips", icon: <MapPin size={18} /> },
+							{ label: "Active deliveries", count: availableJobs.length, detail: "Pickup or delivery pending", to: "/partner/transport/jobs", icon: <Truck size={18} /> },
+						].map(({ label, count, detail, to, icon }) => (
+							<Link key={label} to={to} className="group flex min-h-[86px] items-center gap-3 rounded-xl border border-[#eee2d1] bg-white/80 p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#d3b88f] hover:shadow-md">
+								<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#faecd5] text-[#925719]">{icon}</span>
+								<span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-[#493a2b]">{label}</span><span className="mt-1 block text-[11px] text-[#817568]">{detail}</span></span>
+								<strong className="text-xl tabular-nums text-[#30271f]">{count}</strong>
+								<ArrowRight size={15} className="text-[#9b6529] transition-transform group-hover:translate-x-0.5" />
+							</Link>
+						))}
+					</div>
+				</section>
 
 				<div className="mb-5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
 					<article className="flex min-h-[102px] min-w-0 items-center gap-[9px] rounded-md border border-[rgba(130,110,92,.13)] bg-[rgba(255,252,247,.9)] p-2.5 shadow-[0_2px_7px_rgba(36,22,13,.025)] [&>span]:grid [&>span]:h-[34px] [&>span]:w-[34px] [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-full [&>span]:bg-[#faecd5] [&>span]:text-[#925719] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-[.59rem] [&_small]:font-semibold [&_small]:text-[#332d26] [&_strong]:mt-[3px] [&_strong]:font-[Cormorant_Garamond,Georgia,serif] [&_strong]:text-[1.32rem] [&_strong]:leading-none [&_strong]:text-[#231e19] [&_em]:mt-1.5 [&_em]:flex [&_em]:items-center [&_em]:gap-[3px] [&_em]:overflow-hidden [&_em]:text-ellipsis [&_em]:whitespace-nowrap [&_em]:text-[.52rem] [&_em]:not-italic [&_em]:text-[#508047]"><span><BusFront size={18} /></span><div><small>Total Bookings</small><strong>{data?.partner.totalTrips ?? trips.length}</strong><em><ArrowRight size={11} /> {trips.length} loaded trips</em></div></article>
 					<article className="flex min-h-[102px] min-w-0 items-center gap-[9px] rounded-md border border-[rgba(130,110,92,.13)] bg-[rgba(255,252,247,.9)] p-2.5 shadow-[0_2px_7px_rgba(36,22,13,.025)] [&>span]:grid [&>span]:h-[34px] [&>span]:w-[34px] [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-full [&>span]:bg-[#faecd5] [&>span]:text-[#925719] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-[.59rem] [&_small]:font-semibold [&_small]:text-[#332d26] [&_strong]:mt-[3px] [&_strong]:font-[Cormorant_Garamond,Georgia,serif] [&_strong]:text-[1.32rem] [&_strong]:leading-none [&_strong]:text-[#231e19] [&_em]:mt-1.5 [&_em]:flex [&_em]:items-center [&_em]:gap-[3px] [&_em]:overflow-hidden [&_em]:text-ellipsis [&_em]:whitespace-nowrap [&_em]:text-[.52rem] [&_em]:not-italic [&_em]:text-[#508047]"><span><CarFront size={18} /></span><div><small>Active Vehicles</small><strong>{activeVehicles.length}</strong><em><ArrowRight size={11} /> {vehicles.length} in fleet</em></div></article>
 					<article className="flex min-h-[102px] min-w-0 items-center gap-[9px] rounded-md border border-[rgba(130,110,92,.13)] bg-[rgba(255,252,247,.9)] p-2.5 shadow-[0_2px_7px_rgba(36,22,13,.025)] [&>span]:grid [&>span]:h-[34px] [&>span]:w-[34px] [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-full [&>span]:bg-[#faecd5] [&>span]:text-[#925719] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-[.59rem] [&_small]:font-semibold [&_small]:text-[#332d26] [&_strong]:mt-[3px] [&_strong]:font-[Cormorant_Garamond,Georgia,serif] [&_strong]:text-[1.32rem] [&_strong]:leading-none [&_strong]:text-[#231e19] [&_em]:mt-1.5 [&_em]:flex [&_em]:items-center [&_em]:gap-[3px] [&_em]:overflow-hidden [&_em]:text-ellipsis [&_em]:whitespace-nowrap [&_em]:text-[.52rem] [&_em]:not-italic [&_em]:text-[#508047]"><span><Users size={18} /></span><div><small>Driver Status</small><strong>{online ? "Online" : "Offline"}</strong><em><ArrowRight size={11} /> {data?.location.isAvailable ? "Available for work" : "Not available"}</em></div></article>
-					<article className="flex min-h-[112px] min-w-0 items-center gap-3 rounded-xl border border-[rgba(130,110,92,.13)] bg-[rgba(255,252,247,.92)] p-4 shadow-[0_4px_14px_rgba(36,22,13,.035)] [&>span]:grid [&>span]:size-11 [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-xl [&>span]:bg-[#faecd5] [&>span]:text-[#925719] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-sm [&_small]:font-semibold [&_small]:text-[#332d26] [&_strong]:mt-1 [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:font-[Cormorant_Garamond,Georgia,serif] [&_strong]:text-2xl [&_strong]:leading-none [&_strong]:text-[#231e19] [&_em]:mt-2 [&_em]:flex [&_em]:items-center [&_em]:gap-1 [&_em]:overflow-hidden [&_em]:text-ellipsis [&_em]:whitespace-nowrap [&_em]:text-xs [&_em]:not-italic [&_em]:text-[#508047]"><span><Wallet size={21} /></span><div><small>Total Revenue</small><strong>{money(data?.wallet.totalEarned ?? 0, currency)}</strong><em><ArrowRight size={13} /> {money(data?.wallet.pendingPayout ?? 0, currency)} pending</em></div></article>
+					<article className="flex min-h-[112px] min-w-0 items-center gap-3 rounded-xl border border-[rgba(130,110,92,.13)] bg-[rgba(255,252,247,.92)] p-4 shadow-[0_4px_14px_rgba(36,22,13,.035)] [&>span]:grid [&>span]:size-11 [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-xl [&>span]:bg-[#faecd5] [&>span]:text-[#925719] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-sm [&_small]:font-semibold [&_small]:text-[#332d26] [&_strong]:mt-1 [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:font-[Cormorant_Garamond,Georgia,serif] [&_strong]:text-2xl [&_strong]:leading-none [&_strong]:text-[#231e19] [&_em]:mt-2 [&_em]:flex [&_em]:items-center [&_em]:gap-1 [&_em]:overflow-hidden [&_em]:text-ellipsis [&_em]:whitespace-nowrap [&_em]:text-xs [&_em]:not-italic [&_em]:text-[#508047]"><span><Wallet size={21} /></span><div><small>Total Revenue</small><strong>{data?.wallet ? money(data.wallet.totalEarned, currency) : "Unavailable"}</strong><em><ArrowRight size={13} /> {data?.wallet ? `${money(data.wallet.pendingPayout, currency)} pending` : "Wallet data unavailable"}</em></div></article>
 				<div className="col-span-full flex min-h-[160px] min-w-0 items-center overflow-hidden rounded-xl bg-cover bg-[center_58%] px-6 py-5 text-white shadow-[0_8px_20px_rgba(36,22,13,.08)] [&_p]:mb-2 [&_p]:text-xs [&_p]:font-bold [&_p]:tracking-[.12em] [&_p]:text-[#f3bd61] [&_h2]:m-0 [&_h2]:font-[Cormorant_Garamond,Georgia,serif] [&_h2]:text-2xl [&_h2]:leading-tight [&_span]:mt-2 [&_span]:block [&_span]:text-sm [&_a]:mt-3 [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a]:rounded-lg [&_a]:bg-[#c9821f] [&_a]:px-3 [&_a]:py-2 [&_a]:text-sm [&_a]:font-semibold [&_a]:text-white [&_a]:no-underline" style={{ backgroundImage: `linear-gradient(90deg,rgba(28,20,13,.82),rgba(28,20,13,.2)),url('${partnerImages.transport.dashboardFallback}')` }}>
 					<div><p>TRANSPORT PARTNER</p><h2>Reliable Transport<br />for Unforgettable Journeys</h2><span>Safe · Comfortable · On Time</span><Link to="/partner/transport/vehicles">Manage Fleet <ArrowRight size={13} /></Link></div>
 				</div>
@@ -236,7 +324,7 @@ export function DashboardPage() {
 				</div>
 
 				<div className="mb-5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-stretch gap-4 [&>section]:min-h-40">
-					<section className="min-w-0 rounded-md border border-[rgba(130,110,92,.14)] bg-[rgba(255,252,247,.92)] shadow-[0_2px_8px_rgba(36,22,13,.025)] " id="reports"><div className="flex min-h-9 items-center justify-between gap-2 border-b border-[rgba(130,110,92,.1)] px-2.5 [&_h2]:m-0 [&_h2]:text-[.9rem] [&_h2]:font-bold [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:whitespace-nowrap [&_a]:text-[.52rem] [&_a]:text-[#925719] [&_a]:no-underline [&>span]:text-[.52rem] [&>span]:text-[#925719]"><h2>Revenue Overview</h2><span>Last 7 days</span></div><div className="h-[127px] px-1.5 pt-1 pb-1.5"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueData} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}><defs><linearGradient id="transportRevenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ce8421" stopOpacity={0.28} /><stop offset="100%" stopColor="#ce8421" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="#efe7db" vertical={false} /><XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "#877e73", fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: "#877e73", fontSize: 10 }} /><Tooltip formatter={(value) => money(Number(value), currency)} /><Area dataKey="revenue" type="monotone" stroke="#c9821f" strokeWidth={2} fill="url(#transportRevenueFill)" /></AreaChart></ResponsiveContainer></div></section>
+					<section className="min-w-0 rounded-md border border-[rgba(130,110,92,.14)] bg-[rgba(255,252,247,.92)] shadow-[0_2px_8px_rgba(36,22,13,.025)] " id="reports"><div className="flex min-h-9 items-center justify-between gap-2 border-b border-[rgba(130,110,92,.1)] px-2.5 [&_h2]:m-0 [&_h2]:text-[.9rem] [&_h2]:font-bold [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:whitespace-nowrap [&_a]:text-[.52rem] [&_a]:text-[#925719] [&_a]:no-underline [&>span]:text-[.52rem] [&>span]:text-[#925719]"><h2>Revenue Overview</h2><span>Last {revenueRange} days · loaded trips</span></div><div className="h-[127px] px-1.5 pt-1 pb-1.5"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueData} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}><defs><linearGradient id="transportRevenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ce8421" stopOpacity={0.28} /><stop offset="100%" stopColor="#ce8421" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="#efe7db" vertical={false} /><XAxis dataKey="day" interval={Math.floor(revenueRange / 7)} tickLine={false} axisLine={false} tick={{ fill: "#877e73", fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: "#877e73", fontSize: 10 }} /><Tooltip formatter={(value) => money(Number(value), currency)} /><Area dataKey="revenue" type="monotone" stroke="#c9821f" strokeWidth={2} fill="url(#transportRevenueFill)" /></AreaChart></ResponsiveContainer></div></section>
 					<section className="min-w-0 rounded-md border border-[rgba(130,110,92,.14)] bg-[rgba(255,252,247,.92)] shadow-[0_2px_8px_rgba(36,22,13,.025)] "><div className="flex min-h-9 items-center justify-between gap-2 border-b border-[rgba(130,110,92,.1)] px-2.5 [&_h2]:m-0 [&_h2]:text-[.9rem] [&_h2]:font-bold [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:whitespace-nowrap [&_a]:text-[.52rem] [&_a]:text-[#925719] [&_a]:no-underline [&>span]:text-[.52rem] [&>span]:text-[#925719]"><h2>Service Mix</h2><span>{trips.length} Total Trips</span></div><div className="flex flex-col gap-[11px] px-3 py-[13px] [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:grid [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:grid-cols-[9px_minmax(0,1fr)_auto] [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:items-center [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:gap-[7px] [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:text-[.62rem] [&>div:not(.p-[18px] text-center text-[.78rem] text-[var(--text-muted)])]:text-[#655c52] [&_i]:h-2 [&_i]:w-2 [&_i]:rounded-full [&_strong]:font-semibold [&_strong]:text-[#302a24]">{serviceMix.length ? serviceMix.map(({ name, value, color }) => <div key={name}><i style={{ background: color }} /><span>{name}</span><strong>{trips.length ? Math.round(value / trips.length * 100) : 0}%</strong></div>) : <div className="p-[18px] text-center text-[.78rem] text-[var(--text-muted)]">Trip service types appear when bookings are recorded.</div>}</div></section>
 					<section className="min-w-0 rounded-md border border-[rgba(130,110,92,.14)] bg-[rgba(255,252,247,.92)] shadow-[0_2px_8px_rgba(36,22,13,.025)]"><div className="flex min-h-9 items-center justify-between gap-2 border-b border-[rgba(130,110,92,.1)] px-2.5 [&_h2]:m-0 [&_h2]:text-[.9rem] [&_h2]:font-bold [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:whitespace-nowrap [&_a]:text-[.52rem] [&_a]:text-[#925719] [&_a]:no-underline [&>span]:text-[.52rem] [&>span]:text-[#925719]"><h2>Quick Actions</h2></div><div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 p-3 [&_a]:grid [&_a]:min-h-14 [&_a]:grid-cols-[32px_minmax(0,1fr)] [&_a]:items-center [&_a]:gap-x-2 [&_a]:rounded-lg [&_a]:border [&_a]:border-[rgba(130,110,92,.12)] [&_a]:px-2 [&_a]:py-2 [&_a]:text-[#332c26] [&_a]:no-underline [&_a:hover]:border-[rgba(197,138,42,.4)] [&_a:hover]:bg-[#fffaf1] [&_a>span:first-child]:row-span-2 [&_a>span:first-child]:grid [&_a>span:first-child]:size-8 [&_a>span:first-child]:place-items-center [&_a>span:first-child]:rounded-full [&_a>span:first-child]:bg-[#faecd5] [&_a>span:first-child]:text-[#925719] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-sm [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-xs [&_small]:text-[#8c837a]"><Link to="/partner/transport/vehicles"><span><PlusIcon /></span><strong>Add Vehicle</strong><small>Register a new vehicle</small></Link><Link to="/partner/transport/availability"><span><Users size={15} /></span><strong>Go {online ? "Offline" : "Online"}</strong><small>Manage availability</small></Link><Link to="/partner/transport/trips"><span><CalendarDays size={15} /></span><strong>View Bookings</strong><small>Check reservations</small></Link><Link to="/partner/transport/reports"><span><BarChart3 size={15} /></span><strong>View Reports</strong><small>Performance insights</small></Link></div></section>
 				</div>

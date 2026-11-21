@@ -5,6 +5,8 @@ const AccommodationApp = lazy(() => import("../apps/AccommodationApp"));
 const RestaurantApp = lazy(() => import("../apps/RestaurantApp"));
 const TransportApp = lazy(() => import("../apps/TransportApp"));
 const PartnerLandingPage = lazy(() => import("../pages/landing/PartnerLandingPage"));
+const PartnerDownloads = lazy(() => import("../pages/landing/PartnerDownloads"));
+const PartnerInfoPage = lazy(() => import("../pages/landing/PartnerInfoPage"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 function LegacyAccommodationRedirect() {
@@ -19,6 +21,10 @@ function AppRoutesContent() {
 			<Routes>
 				<Route path="/" element={<Navigate to="/partner" replace />} />
 				<Route path="/partner" element={<PartnerLandingPage />} />
+				<Route path="/partner/partners" element={<PartnerInfoPage page="partners" />} />
+				<Route path="/partner/downloads" element={<PartnerDownloads />} />
+				<Route path="/partner/about" element={<PartnerInfoPage page="about" />} />
+				<Route path="/partner/contact" element={<PartnerInfoPage page="contact" />} />
 				<Route path="/partner/accommodation/*" element={<AccommodationApp />} />
 				<Route path="/partner/restaurant/*" element={<RestaurantApp />} />
 				<Route path="/partner/transport/*" element={<TransportApp />} />
